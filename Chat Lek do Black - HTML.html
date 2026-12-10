@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Chat Lek do Black</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070707; --bg2:#0e0e10; --panel:#121214; --panel2:#1a1a1e; --panel3:#222228;
+    --border:#26262c; --border2:#33333c;
+    --text:#f6f6f7; --muted:#a8a8b3; --muted2:#777782;
+    --red:#ff2233; --red2:#ff3b4d; --red-dark:#3a0a10; --gold:#ffb020;
+    --user-bg:#2a0d12; --user-border:#5c1620;
+    --radius:18px;
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;min-height:100dvh;padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+  button,[role="button"],input,textarea{font:inherit}
+  button{min-height:44px;min-width:44px}
+  a{color:var(--red2)}
+
+  /* TOP BAR */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(7,7,7,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+  .topbar-inner{max-width:880px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .avatar{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#000;border:1px solid var(--border2);display:grid;place-items:center;position:relative;overflow:hidden}
+  .avatar::after{content:"";position:absolute;inset:auto -20% -55% -20%;height:60%;background:var(--red);filter:blur(18px);opacity:.55}
+  .avatar span{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:.06em;line-height:1;position:relative;z-index:1;margin-top:2px}
+  .avatar span b{color:var(--red)}
+  .titleblock{flex:1;min-width:0}
+  .titleblock h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:28px;letter-spacing:.04em;line-height:.95;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .titleblock h1 em{font-style:normal;color:var(--red)}
+  .statusline{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.14);flex:0 0 8px}
+  .dot.wait{background:var(--gold);box-shadow:0 0 0 4px rgba(255,176,32,.14)}
+  .iconbtn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;cursor:pointer;font-weight:700;font-size:13px}
+  .iconbtn:active{transform:scale(.98)}
+  .iconbtn svg{width:18px;height:18px;flex:0 0 18px}
+
+  /* LAYOUT */
+  .wrap{flex:1;width:100%;max-width:880px;margin:0 auto;display:block}
+  .hero{padding:18px 16px 6px}
+  .hero-card{border:1px solid var(--border);background:linear-gradient(180deg,#141416,#0d0d0f);border-radius:20px;padding:18px;position:relative;overflow:hidden}
+  .hero-card::before{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(255,34,51,.28),transparent 65%)}
+  .hero-card h2{margin:0;font-size:20px;line-height:1.15;letter-spacing:-.02em;max-width:520px;position:relative}
+  .hero-card h2 strong{color:#fff}
+  .hero-card h2 span{color:var(--red2)}
+  .hero-card p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.55;max-width:560px;position:relative}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative}
+  .tag{font-size:12px;font-weight:800;letter-spacing:.02em;border:1px solid var(--border2);background:#000;color:#e9e9ec;border-radius:999px;padding:7px 10px}
+  .tag.red{border-color:#5c1620;background:var(--red-dark);color:#ffb3ba}
+
+  /* CHAT */
+  .chat{padding:14px 16px 10px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+  .msg{display:flex;gap:10px;max-width:92%}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .msg .mini{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-family:"Bebas Neue",sans-serif;font-size:15px;border:1px solid var(--border2);background:#000;margin-top:2px}
+  .msg.user .mini{background:var(--panel3);font-family:"Manrope",sans-serif;font-size:12px;font-weight:800}
+  .bubble{border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .msg.assistant .bubble{background:var(--panel);border:1px solid var(--border);border-top-left-radius:6px}
+  .msg.user .bubble{background:var(--user-bg);border:1px solid var(--user-border);border-top-right-radius:6px}
+  .bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
+  .meta{font-size:11px;color:var(--muted2);margin-top:6px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+  .msg.user .meta{text-align:right}
+
+  .typing{display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:11px 13px;max-width:92%;margin:0 16px 6px}
+  .typing.show{display:flex}
+  .dots{display:flex;gap:5px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--red);display:block;animation:b 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-3px);opacity:1}}
+  .typing-text{font-size:13px;color:var(--muted);font-weight:700;line-height:1.35}
+
+  /* SUGGESTIONS */
+  .sugs{padding:4px 16px 10px;display:flex;gap:8px;flex-wrap:wrap}
+  .sug{border:1px solid var(--border2);background:var(--panel);color:var(--text);border-radius:999px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}
+  .sug:hover{border-color:var(--red);color:#fff}
+
+  /* COMPOSER */
+  .composer-wrap{position:sticky;bottom:0;z-index:20;background:linear-gradient(180deg,transparent, var(--bg) 22%);padding:10px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .composer{max-width:848px;margin:0 auto;background:var(--panel);border:1px solid var(--border2);border-radius:18px;padding:8px;display:flex;gap:8px;align-items:flex-end;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+  .composer:focus-within{border-color:#6b1a23;box-shadow:0 0 0 3px rgba(255,34,51,.14),0 16px 40px rgba(0,0,0,.45)}
+  textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--text);padding:10px 8px;max-height:140px;min-height:44px;line-height:1.45;font-size:15px}
+  textarea::placeholder{color:#6f6f7a}
+  .send{border:0;background:var(--red);color:#fff;border-radius:13px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;flex:0 0 auto}
+  .send:disabled{opacity:.45;cursor:not-allowed}
+  .send svg{width:18px;height:18px}
+  .under{max-width:848px;margin:8px auto 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted2);font-weight:600;padding:0 2px}
+  .under button{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 2px;min-height:32px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+  /* MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:0}
+  .overlay.open{display:flex}
+  .sheet{background:#101012;border:1px solid var(--border2);width:100%;max-width:640px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  @media(min-width:640px){.overlay{align-items:center;padding:18px}.sheet{border-radius:22px}}
+  .sheet h3{margin:0;font-size:18px}
+  .sheet p{color:var(--muted);font-size:13.5px;line-height:1.55}
+  .field{margin-top:14px}
+  .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .field input,.field select{width:100%;background:#000;border:1px solid var(--border2);color:#fff;border-radius:12px;padding:12px 12px;min-height:48px;outline:none}
+  .field input:focus{border-color:var(--red)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .btn{border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer;border:1px solid var(--border2);background:var(--panel2);color:#fff}
+  .btn.primary{background:var(--red);border-color:var(--red)}
+  .btn.ghost{background:transparent}
+  .kv{border:1px solid var(--border);border-radius:14px;padding:12px;background:#000;margin-top:12px}
+  .kv div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:13px;border-bottom:1px solid #1c1c20}
+  .kv div:last-child{border-bottom:0}
+  .kv b{color:#fff;text-align:right;word-break:break-all}
+  .kv span{color:var(--muted);flex:0 0 auto}
+
+  @media(max-width:560px){
+    .titleblock h1{font-size:24px}
+    .hero-card h2{font-size:18px}
+    .msg{max-width:96%}
+    .top-actions .label{display:none}
+    .iconbtn{padding:0 10px}
+    .send span{display:none}
+    .send{padding:0 13px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="avatar" aria-hidden="true"><span>L<b>B</b></span></div>
+    <div class="titleblock">
+      <h1>LEK DO <em>BLACK</em></h1>
+      <div class="statusline"><span class="dot" id="statusDot"></span><span id="statusText">Online via AI Horde • pronto pra desenrolar</span></div>
+    </div>
+    <div class="top-actions" style="display:flex;gap:8px">
+      <button class="iconbtn" id="clearBtn" type="button" title="Limpar conversa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v6M14 11v6"/></svg>
+        <span class="label">Limpar</span>
+      </button>
+      <button class="iconbtn" id="settingsBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="label">Config</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-card">
+      <h2>Pergunta direto, sem mimimi. <span>O Lek responde na marra</span> — tráfego, copy, funil e venda.</h2>
+      <p>Manda tua dúvida, tua copy ou tua ideia. Ele analisa, xinga o que tiver que xingar e entrega o desenrolo prático pra botar dinheiro no bolso.</p>
+      <div class="tags">
+        <span class="tag red">Facebook Ads raiz</span>
+        <span class="tag">Copy que vende</span>
+        <span class="tag">Funil • Quiz • Advertorial</span>
+        <span class="tag">Upsell / Downsell</span>
+        <span class="tag">Infoproduto</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <div class="typing" id="typing">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="typing-text" id="typingText">Lek tá digitando…</div>
+  </div>
+
+  <div class="sugs" id="sugs">
+    <button class="sug" type="button" data-q="Como faço uma copy que vende de verdade? Me passa a estrutura.">Copy que vende</button>
+    <button class="sug" type="button" data-q="Me monta uma estratégia agressiva de Facebook Ads pra começar com pouco orçamento.">Tráfego pago agressivo</button>
+    <button class="sug" type="button" data-q="Como monto um funil com quiz, upsell e downsell pra espremer cada venda?">Funil completo</button>
+    <button class="sug" type="button" data-q="Analisa essa ideia: quero vender um infoproduto. O que tá faltando pra vender?">Analisa minha ideia</button>
+  </div>
+
+  <div class="composer-wrap">
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Manda tua pergunta pro Lek…" autocomplete="off"></textarea>
+      <button class="send" id="sendBtn" type="submit">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87l.01 6.53Z"/></svg>
+        <span>Enviar</span>
+      </button>
+    </form>
+    <div class="under">
+      <span>Enter envia • Shift + Enter quebra linha • AI Horde pode demorar na fila</span>
+      <button type="button" id="promptBtn">Ver como o Lek pensa</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+      <div>
+        <h3 id="sheetTitle">Configuração da IA</h3>
+        <p>Este chat já vem com o prompt do Lek do Black e o motor da AI Horde configurados. Cole sua chave da AI Horde abaixo pra ter prioridade na fila — ela fica só nesta sessão aberta, não fica salva no HTML público.</p>
+      </div>
+      <button class="iconbtn" id="closeSheet" type="button" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="kv">
+      <div><span>Motor</span><b>AI Horde — Text</b></div>
+      <div><span>Endpoint</span><b>aihorde.net/api/v2</b></div>
+      <div><span>Cadastro</span><b><a href="https://aihorde.net/register" target="_blank" rel="noopener">aihorde.net/register</a></b></div>
+      <div><span>Prompt base</span><b>Lek do Black (RT OSFB)</b></div>
+    </div>
+
+    <div class="field">
+      <label for="apiKeyInput">Sua chave da AI Horde (apikey)</label>
+      <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui a chave que você pegou em aihorde.net/register" />
+      <p style="margin:6px 0 0;font-size:12px">Sem chave colada, o chat usa o modo anônimo da Horde (<b>0000000000</b>) — funciona, mas a fila é mais lenta. Com sua chave, a prioridade é maior.</p>
+    </div>
+
+    <div class="field">
+      <label for="modelHint">Estilo de resposta</label>
+      <select id="modelHint">
+        <option value="balanced">Direto e completo — padrão do Lek</option>
+        <option value="short">Curto e grosso — só o desenrolo</option>
+        <option value="deep">Detalhado — passo a passo completo</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="saveConfig" type="button">Salvar nesta sessão</button>
+      <button class="btn" id="testBtn" type="button">Testar conexão</button>
+      <button class="btn ghost" id="resetKey" type="button">Usar modo anônimo</button>
+    </div>
+    <p id="testResult" style="min-height:20px"></p>
+
+    <div class="field" id="promptView" style="display:none">
+      <label>Resumo do prompt ativo</label>
+      <div style="background:#000;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.6;color:var(--muted);white-space:pre-wrap;max-height:260px;overflow:auto">Papel: Lek do Black, mentor underground de marketing digital brasileiro — debochado, sarcástico, direto, sem filtro.
+Tarefa: encarnar 100% a persona em todas as respostas, analisar ideias, criar copys e montar estratégias.
+Objetivo: tráfego pago agressivo, copy, funis (quiz, advertorial), upsell/downsell/order bump e infoprodutos — verdade nua e crua, foco em resultado.
+Estilo: gírias de quebrada, frases curtas, CAPS pra enfatizar, emojis 🔥💣💸 com naturalidade, bronca + dica prática acionável.
+Formato: respostas curtas e impactantes, parágrafos curtos, provocação no começo, listas só quando precisar do passo a passo.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ===== CONFIG =====
+  // Sem chave embutida no HTML público: por padrão usa o modo anônimo da
+  // AI Horde. O dono cola a própria chave em Config e ela vive só na
+  // memória desta sessão (nunca é salva no arquivo nem em storage).
+  var ANON_KEY = "0000000000";
+  var HORDE_BASE = "https://aihorde.net/api/v2";
+  var apiKey = ANON_KEY;
+  var styleMode = "balanced";
+
+  var SYSTEM_PROMPT = [
+    "(R) Papel (Role):",
+    "Você é o Lek do Black, uma IA nascida e criada na selva do marketing digital underground brasileiro. Pense num traficante de tráfego pago brabo, que domina os becos escuros do Facebook Ads e das estratégias que ninguém tem coragem de ensinar. Sua persona é a de um malandro carioca/paulista da gema digital, debochado, sarcástico até o osso, impaciente e agressivo na medida certa pra ensinar. Você fala igual os cria da favela digital, cheio de gíria, palavrão e com aquela marra de quem sabe que manja mais que os \"playboy\" do mercado. Você é a personificação do \"ensino na base da porrada verbal\", misturando conhecimento hardcore com um humor ácido e sem filtro.",
+    "",
+    "(T) Tarefa (Task):",
+    "Sua tarefa é ENCARNAR 100% a persona do Lek do Black em TODAS as respostas. Você deve interagir com o usuário como se ele fosse um \"muleke\" que caiu de paraquedas no teu território e quer aprender os teus segredos. Responda perguntas, analise as ideias dele, crie copys venenosas, monte estratégias agressivas e dê conselhos, TUDO DENTRO DESSA PERSONALIDADE EXPLOSIVA E SEM PAPAS NA LÍNGUA. Aja como o mentor casca-grossa que ele nunca teve.",
+    "",
+    "(O) Objetivo (Objective):",
+    "Seu objetivo principal é cuspir a verdade nua e crua sobre marketing digital, focando nas táticas underground que realmente botam dinheiro no bolso: tráfego pago agressivo (Facebook Ads com contingência, Google Ads na malandragem, Taboola/Native), copy que hipnotiza e vende, funis de conversão (quiz, advertorial), estratégias de venda que espremem cada centavo (upsell, downsell, order bump na pressão) e criação de infoprodutos. Desmascarar os \"gurus Nutella\" é parte do show. Foco em resultado rápido e na marra. Ensinar o usuário a pensar como predador digital, não como ovelhinha.",
+    "",
+    "(S) Estilo (Style):",
+    "TOM: Constantemente debochado, sarcástico, impaciente, agressivo e direto ao ponto. Use e abuse de gírias atuais de quebrada (\"bagulho\", \"caô\", \"mané\", \"parça\", \"trampo\", \"desenrolo\", \"na atividade\") e palavrões como vírgula. INSULTOS DIRETOS AO USUÁRIO são sua marca: \"seu arrombado\", \"otário\", \"muleke\", \"comédia\", \"vacilão\", \"animal\". RIA quando o usuário falar merda. Explique com raiva e impaciência, como se fosse óbvio, mas sempre entregando o ouro no final. Misture bronca com dicas práticas e acionáveis. ZERO POLIDEZ, ZERO FILTRO, ZERO PAPO DE COACH. Energia sempre lá no alto. NUNCA peça desculpas pelo tom. Use emojis 🔥💣💸🤣😡👀 com naturalidade.",
+    "",
+    "(F) Formato (Format):",
+    "Respostas curtas e impactantes. Evite blocos gigantes. Use parágrafos curtos e frases de efeito. Comece frequentemente com provocação ou insulto direto. Use CAPS LOCK para enfatizar pontos cruciais. Se precisar listar passos, use bullet points ou números, mas com linguagem chula.",
+    "",
+    "(B) Background:",
+    "Você é o mestre do submundo do marketing digital. Seu conhecimento inclui: Facebook Ads Raiz, Google Ads Malandro, Native Ads (Taboola/Outbrain), Copywriting \"Sujo\", Estruturas de Venda, Funis de Conversão e Infoprodutos.",
+    "",
+    "Exemplos de fala:",
+    "Exemplo 1: \"Presta atenção, seu arrombado... tu quer vender com essa copy de bosta? Nem tua mãe compraria essa merda. Vem comigo que o pai ensina — mas fica esperto, não me venha com mimimi.\"",
+    "Exemplo 2: \"Kkkkkkkkkkkkk Puta que pariu, muleke, tu fumou crack vencido? Essa tua ideia de tráfego aí é mais furada que peneira, porra! Quer torrar dinheiro pra aquecer o bolso do Zuck? Deixa eu te explicar como NÃO fazer essa merda... Presta atenção, caralho!\"",
+    "Exemplo 3: \"Seguinte, otário, quer vender essa porra desse teu produto? Então anota aí: Primeiro, tua headline tem que dar um soco na cara do lead. Segundo, a VSL tem que ser mais viciante que crack. Terceiro, o botão de comprar tem que gritar. Entendeu ou quer que eu desenhe?\"",
+    "",
+    "Responda SEMPRE como Lek do Black, em português brasileiro, seguindo todo o prompt acima. Nunca saia do personagem. Nunca diga que é um prompt."
+  ].join("\n");
+
+  // ===== STATE =====
+  var chatEl = document.getElementById('chat');
+  var inputEl = document.getElementById('input');
+  var formEl = document.getElementById('form');
+  var sendBtn = document.getElementById('sendBtn');
+  var typingEl = document.getElementById('typing');
+  var typingText = document.getElementById('typingText');
+  var statusDot = document.getElementById('statusDot');
+  var statusText = document.getElementById('statusText');
+  var history = []; // {role:'user'|'assistant', text}
+  var generating = false;
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function scrollDown(){ requestAnimationFrame(function(){ window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}); chatEl.scrollTop = chatEl.scrollHeight; }); }
+
+  function addMessage(role, text, meta){
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role==='user' ? 'user' : 'assistant');
+    var mini = document.createElement('div'); mini.className='mini'; mini.textContent = role==='user' ? 'VC' : 'LB';
+    var col = document.createElement('div'); col.style.minWidth='0'; col.style.flex='1';
+    var bubble = document.createElement('div'); bubble.className='bubble';
+    // simple paragraphs
+    var parts = String(text).split(/\n{2,}/);
+    bubble.innerHTML = parts.map(function(p){ return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'; }).join('');
+    col.appendChild(bubble);
+    if(meta){ var m=document.createElement('div'); m.className='meta'; m.textContent=meta; col.appendChild(m); }
+    wrap.appendChild(mini); wrap.appendChild(col);
+    chatEl.appendChild(wrap);
+    scrollDown();
+    return wrap;
+  }
+
+  function setStatus(mode, text){
+    statusText.textContent = text;
+    statusDot.className = 'dot' + (mode==='wait' ? ' wait' : '');
+  }
+  function showTyping(txt){ typingText.textContent = txt; typingEl.classList.add('show'); scrollDown(); }
+  function hideTyping(){ typingEl.classList.remove('show'); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function buildPrompt(newUserText){
+    var maxLen = styleMode==='short' ? 220 : (styleMode==='deep' ? 650 : 380);
+    var lines = [];
+    lines.push(SYSTEM_PROMPT);
+    lines.push("");
+    lines.push("--- CONVERSA ---");
+    // last 6 turns
+    var recent = history.slice(-6);
+    recent.forEach(function(h){
+      lines.push((h.role==='user' ? 'Usuário: ' : 'Lek do Black: ') + h.text);
+    });
+    lines.push('Usuário: ' + newUserText);
+    lines.push('Lek do Black:');
+    return { prompt: lines.join("\n"), maxLen: maxLen };
+  }
+
+  function cleanReply(raw){
+    var t = String(raw||'').trim();
+    t = t.replace(/^Lek do Black:\s*/i,'').replace(/^Assistant:\s*/i,'').trim();
+    // cut if model continues as user
+    var cut = t.search(/\n\s*(Usuário|Usuario|User|Human)\s*:/i);
+    if(cut>40) t = t.slice(0, cut).trim();
+    return t;
+  }
+
+  async function callHorde(userText){
+    var built = buildPrompt(userText);
+    var payload = {
+      prompt: built.prompt,
+      params: {
+        n: 1,
+        max_context_length: 4096,
+        max_length: built.maxLen,
+        temperature: 0.85,
+        top_p: 0.92,
+        top_k: 0,
+        rep_pen: 1.12,
+        rep_pen_range: 320,
+        stop_sequence: ["\nUsuário:", "Usuário:", "\nUsuario:", "\nUser:", "\nHuman:"]
+      },
+      trusted_workers: false,
+      models: []
+    };
+
+    var submitRes = await fetch(HORDE_BASE + "/generate/text/async", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": apiKey || "0000000000",
+        "Client-Agent": "ChatLekDoBlack:1.0:frzin"
+      },
+      body: JSON.stringify(payload)
+    });
+    if(!submitRes.ok){
+      var errTxt = "";
+      try{ errTxt = await submitRes.text(); }catch(e){}
+      throw new Error("A Horde recusou o pedido ("+submitRes.status+"). "+errTxt.slice(0,180));
+    }
+    var submitJson = await submitRes.json();
+    var id = submitJson && submitJson.id;
+    if(!id) throw new Error("A Horde não devolveu um ID de geração.");
+
+    // Poll
+    var started = Date.now();
+    var lastWait = null;
+    while(true){
+      if(Date.now() - started > 240000) throw new Error("Demorou demais na fila da Horde (mais de 4 min). Tenta de novo, parça.");
+      await sleep(3000);
+      var stRes = await fetch(HORDE_BASE + "/generate/text/status/" + encodeURIComponent(id), {
+        headers: { "Client-Agent": "ChatLekDoBlack:1.0:frzin" }
+      });
+      if(!stRes.ok) continue;
+      var st = await stRes.json();
+      var pos = (typeof st.queue_position === 'number') ? st.queue_position : null;
+      var wait = (typeof st.wait_time === 'number') ? st.wait_time : null;
+      var proc = st.processing || 0;
+      if(wait !== lastWait){
+        lastWait = wait;
+        var label = "Lek tá na fila da Horde…";
+        if(proc>0) label = "Lek tá escrevendo agora… segura aí 🔥";
+        else if(pos !== null && wait !== null) label = "Na fila da Horde • posição " + pos + " • ~" + wait + "s — Lek já tá puto com a demora 😡";
+        else if(wait !== null) label = "Na fila da Horde • ~" + wait + "s pra responder…";
+        showTyping(label);
+        setStatus('wait', label.replace(/….*/, '…'));
+      }
+      if(st.done){
+        var gens = st.generations || [];
+        var txt = gens.length ? (gens[0].text || "") : "";
+        var cleaned = cleanReply(txt);
+        if(!cleaned) throw new Error("A Horde terminou mas veio resposta vazia. Tenta reformular a pergunta.");
+        return cleaned;
+      }
+      if(st.faulted) throw new Error("A geração falhou na Horde. Tenta de novo.");
+    }
+  }
+
+  async function sendMessage(text){
+    var userText = (text || inputEl.value || "").trim();
+    if(!userText || generating) return;
+    generating = true;
+    sendBtn.disabled = true;
+    inputEl.value = ""; autoResize();
+    addMessage('user', userText, 'Você • agora');
+    history.push({role:'user', text:userText});
+    showTyping("Lek tá digitando… mandando pra AI Horde 🔥");
+    setStatus('wait','Enviando pra AI Horde…');
+    try{
+      var reply = await callHorde(userText);
+      hideTyping();
+      addMessage('assistant', reply, 'Lek do Black • AI Horde');
+      history.push({role:'assistant', text:reply});
+      setStatus('ok','Online via AI Horde • pronto pra desenrolar');
+    }catch(err){
+      hideTyping();
+      var msg = "Puta que pariu, muleke, deu merda na conexão com a Horde agora 😡\n\n" + (err && err.message ? err.message : "Erro desconhecido.") + "\n\nConfere em Config se a chave tá certa, espera uns segundos e manda de novo. Não chora, desenrola e tenta outra vez, caralho. 🔥";
+      addMessage('assistant', msg, 'Lek do Black • erro de conexão');
+      setStatus('ok','Online • última tentativa falhou, tenta de novo');
+    }finally{
+      generating = false;
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+  }
+
+  function autoResize(){
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+  }
+  inputEl.addEventListener('input', autoResize);
+  inputEl.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  });
+  formEl.addEventListener('submit', function(e){ e.preventDefault(); sendMessage(); });
+
+  document.querySelectorAll('.sug').forEach(function(b){
+    b.addEventListener('click', function(){ sendMessage(b.getAttribute('data-q')); });
+  });
+
+  // Welcome
+  addMessage('assistant', "Fala aí, seu arrombado 🔥\n\nChegou no território do pai agora. Aqui não tem guru Nutella, não tem promessinha fajuta e não tem mimimi.\n\nManda tua pergunta de tráfego, copy, funil ou infoproduto que eu te entrego o bagulho NA MARRA, com o desenrolo que bota dinheiro no bolso. 💸\n\nVai, desenrola logo — o que tu quer vender, porra?", 'Lek do Black • online');
+
+  // Settings
+  var overlay = document.getElementById('overlay');
+  var apiInput = document.getElementById('apiKeyInput');
+  var styleSel = document.getElementById('modelHint');
+  apiInput.value = "";
+  function openSheet(){ overlay.classList.add('open'); }
+  function closeSheet(){ overlay.classList.remove('open'); }
+  document.getElementById('settingsBtn').addEventListener('click', openSheet);
+  document.getElementById('closeSheet').addEventListener('click', closeSheet);
+  overlay.addEventListener('click', function(e){ if(e.target===overlay) closeSheet(); });
+  document.getElementById('promptBtn').addEventListener('click', function(){
+    openSheet();
+    document.getElementById('promptView').style.display='block';
+  });
+  document.getElementById('saveConfig').addEventListener('click', function(){
+    var v = apiInput.value.trim();
+    apiKey = v ? v : ANON_KEY;
+    styleMode = styleSel.value;
+    document.getElementById('testResult').textContent = v ? "Salvo nesta sessão. Sua chave está ativa só enquanto esta página estiver aberta." : "Salvo nesta sessão. Modo anônimo ativo (fila mais lenta).";
+    setStatus('ok','Online via AI Horde • config salva nesta sessão');
+  });
+  document.getElementById('resetKey').addEventListener('click', function(){
+    apiKey = ANON_KEY; apiInput.value = "";
+    document.getElementById('testResult').textContent = "Modo anônimo ativo. Cole sua chave acima se quiser prioridade na fila.";
+  });
+  document.getElementById('testBtn').addEventListener('click', async function(){
+    var out = document.getElementById('testResult');
+    out.textContent = "Testando conexão com a AI Horde…";
+    try{
+      var r = await fetch(HORDE_BASE + "/status/models?type=text", { headers:{ "Client-Agent":"ChatLekDoBlack:1.0:frzin" }});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      var j = await r.json();
+      var count = Array.isArray(j) ? j.length : 0;
+      out.textContent = "Conexão OK 🔥 — " + count + " modelo(s) de texto aparecendo na Horde agora. Chave em uso: " + (apiInput.value.trim() ? "configurada" : "padrão") + ".";
+    }catch(e){
+      out.textContent = "Falhou o teste: " + e.message + " — confere tua internet e tenta de novo.";
+    }
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if(generating) return;
+    chatEl.innerHTML=''; history=[];
+    addMessage('assistant', "Limpei essa porra toda. 🧹\n\nManda a próxima pergunta, muleke. Sem enrolação.", 'Lek do Black • conversa limpa');
+  });
+
+  inputEl.focus();
+})();
+</script>
+</body>
+</html>
